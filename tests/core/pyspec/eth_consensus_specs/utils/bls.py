@@ -179,10 +179,19 @@ def Aggregate(signatures):
     return aggregate.to_compressed_bytes()
 
 
-@only_with_bls(alt_return=STUB_SIGNATURE)
-def Sign(SK, message):
+# Deposit signatures must be computed even when BLS is inactive: unlike other
+# signatures, an invalid deposit signature causes the deposit to be ignored
+# rather than failing the state transition, so its validity is reflected in
+# the beacon state, which clients must be able to reproduce regardless of the
+# `bls_setting` in use.
+def SignUnconditionally(SK, message):
     signature_point = _hash_to_G2(message) * _sk_to_scalar(SK)
     return signature_point.to_compressed_bytes()
+
+
+@only_with_bls(alt_return=STUB_SIGNATURE)
+def Sign(SK, message):
+    return SignUnconditionally(SK, message)
 
 
 # Pubkey aggregation must be computed even when BLS is inactive: unlike
