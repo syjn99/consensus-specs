@@ -63,7 +63,8 @@ def sign_deposit_data(spec, deposit_data, privkey, fork_version=None):
     else:
         domain = spec.compute_domain(spec.DOMAIN_DEPOSIT)
     signing_root = spec.compute_signing_root(deposit_message, domain)
-    deposit_data.signature = bls.Sign(privkey, signing_root)
+    # Real signature even with BLS verification disabled, its validity is state data
+    deposit_data.signature = bls.SignUnconditionally(privkey, signing_root)
 
 
 def build_deposit(spec, deposit_data_list, pubkey, privkey, amount, withdrawal_credentials, signed):
